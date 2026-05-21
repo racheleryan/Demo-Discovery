@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dbt Demo Discovery</title>
+  <style>
+    :root {
+      /* dbt brand colours */
+      --orange: #FF694A;
+      --orange-light: #FFF3F0;
+      --orange-border: rgba(255,105,74,0.2);
+      /* Neutrals */
+      --dark: #111111;
+      --mid: #374151;
+      --muted: #6b7280;
+      --border: rgba(229,231,235,0.7);
+      --border-solid: #e5e7eb;
+      --bg: #F7F7F8;
+      --white: #ffffff;
+      /* Accent palette – one per section */
+      --c1: #FF694A;   /* orange  – account */
+      --c2: #7C3AED;   /* violet  – tech stack */
+      --c3: #0EA5E9;   /* sky     – dbt usage */
+      --c4: #10B981;   /* emerald – pain points */
+      --c5: #F59E0B;   /* amber   – demo focus */
+      --c6: #EC4899;   /* pink    – extra notes */
+      /* Utility */
+      --green: #10b981;
+      --green-dark: #059669;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background: var(--dark);
+      padding: 14px 40px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      width: 30px;
+      height: 30px;
+      background: var(--orange);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      color: white;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    header .divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255,255,255,0.15);
+      margin: 0 6px;
+    }
+
+    header .subtitle {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      font-weight: 400;
+    }
+
+    .progress-bar {
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--orange);
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    .page-header {
+      margin-bottom: 40px;
+      padding: 32px 32px 28px;
+      background: linear-gradient(135deg, rgba(255,105,74,0.06) 0%, rgba(124,58,237,0.04) 50%, rgba(14,165,233,0.04) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin-top: 0;
+    }
+
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .page-header-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+      margin-right: 8px;
+      vertical-align: middle;
+      position: relative;
+      top: -1px;
+    }
+
+    .section {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.02);
+      transition: box-shadow 0.2s;
+    }
+
+    .section:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.03);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    /* Per-section colour accents */
+    .icon-c1 { background: rgba(255,105,74,0.12); border-color: rgba(255,105,74,0.25); color: var(--c1); }
+    .icon-c2 { background: rgba(124,58,237,0.1);  border-color: rgba(124,58,237,0.2);  color: var(--c2); }
+    .icon-c3 { background: rgba(14,165,233,0.1);  border-color: rgba(14,165,233,0.2);  color: var(--c3); }
+    .icon-c4 { background: rgba(16,185,129,0.1);  border-color: rgba(16,185,129,0.2);  color: var(--c4); }
+    .icon-c5 { background: rgba(245,158,11,0.1);  border-color: rgba(245,158,11,0.2);  color: var(--c5); }
+    .icon-c6 { background: rgba(236,72,153,0.1);  border-color: rgba(236,72,153,0.2);  color: var(--c6); }
+
+    .section-c1 { border-left: 3px solid var(--c1); }
+    .section-c2 { border-left: 3px solid var(--c2); }
+    .section-c3 { border-left: 3px solid var(--c3); }
+    .section-c4 { border-left: 3px solid var(--c4); }
+    .section-c5 { border-left: 3px solid var(--c5); }
+    .section-c6 { border-left: 3px solid var(--c6); }
+
+    /* keep icon-orange as alias for backwards compat */
+    .icon-orange { background: rgba(255,105,74,0.12); border-color: rgba(255,105,74,0.25); }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--dark);
+      letter-spacing: -0.01em;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field-row.single { grid-template-columns: 1fr; }
+    .field-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    label .required {
+      color: var(--orange);
+      margin-left: 3px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-solid);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--dark);
+      background: var(--white);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="url"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255,105,74,0.12);
+    }
+
+    select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+    textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-solid);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-size: 13px;
+      color: var(--mid);
+      user-select: none;
+      background: var(--white);
+    }
+
+    .checkbox-item:hover {
+      border-color: var(--orange);
+      background: var(--orange-light);
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--orange);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkbox-item.checked {
+      border-color: var(--orange);
+      background: var(--orange-light);
+      color: var(--dark);
+      font-weight: 500;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border: 1px solid var(--border-solid);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--mid);
+      transition: all 0.15s;
+      user-select: none;
+      background: var(--white);
+    }
+
+    .radio-item:hover { border-color: var(--orange); color: var(--dark); }
+
+    .radio-item input[type="radio"] {
+      display: none;
+    }
+
+    .radio-item.selected {
+      border-color: var(--orange);
+      background: var(--orange);
+      color: white;
+      font-weight: 600;
+    }
+
+    .tag-input-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 44px;
+      cursor: text;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .tag-input-container:focus-within {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255,105,74,0.12);
+    }
+
+    .tag {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      background: var(--orange-light);
+      border: 1px solid var(--orange-border);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--orange);
+    }
+
+    .tag button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--orange);
+      font-size: 14px;
+      padding: 0;
+      line-height: 1;
+      opacity: 0.6;
+    }
+
+    .tag button:hover { opacity: 1; }
+
+    .tag-input {
+      border: none;
+      outline: none;
+      font-size: 13px;
+      color: var(--dark);
+      min-width: 120px;
+      flex: 1;
+      padding: 2px 4px;
+      background: transparent;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 32px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-primary {
+      background: var(--orange);
+      color: white;
+    }
+
+    .btn-primary:hover { background: #e8553a; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(255,105,74,0.35); }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--dark);
+      border: 1px solid var(--border-solid);
+    }
+
+    .btn-secondary:hover { background: var(--bg); border-color: var(--muted); }
+
+    .btn-ghost {
+      background: none;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 11px 16px;
+    }
+
+    .btn-ghost:hover { color: var(--dark); }
+
+    /* Brief modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 26, 46, 0.6);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      padding: 24px 28px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 { font-size: 17px; font-weight: 700; }
+    .modal-header p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 18px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover { background: var(--border); color: var(--dark); }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+    }
+
+    .brief-output {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--dark);
+      white-space: pre-wrap;
+      font-family: "SF Mono", "Fira Code", monospace;
+    }
+
+    .modal-footer {
+      padding: 16px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+
+    .copy-success {
+      font-size: 13px;
+      color: var(--green);
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .copy-success.show { opacity: 1; }
+
+    /* Send button states */
+    .btn-send { min-width: 160px; justify-content: center; }
+    .btn-send.loading { opacity: 0.7; pointer-events: none; }
+    .btn-send.sent { background: var(--green); pointer-events: none; }
+    .btn-send.sent:hover { background: var(--green); box-shadow: none; transform: none; }
+    .btn-send.error { background: var(--red); }
+
+    .modal-send-status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      display: none;
+    }
+    .modal-send-status.show { display: block; }
+    .modal-send-status.ok { color: var(--green); }
+    .modal-send-status.err { color: var(--red); }
+
+    /* Setup banner */
+    .setup-banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: #92400e;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .setup-banner.show { display: block; }
+    .setup-banner strong { color: #78350f; }
+    .setup-banner code {
+      background: rgba(0,0,0,0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: monospace;
+    }
+
+    /* Validation */
+    .field-error input,
+    .field-error select,
+    .field-error textarea {
+      border-color: var(--red);
+    }
+
+    .error-msg {
+      font-size: 11px;
+      color: var(--red);
+      display: none;
+    }
+
+    .field-error .error-msg { display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--dark);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* History button */
+    .btn-history {
+      margin-left: auto;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.75);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-history:hover { background: rgba(255,255,255,0.15); color: white; }
+
+    .history-badge {
+      background: var(--orange);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 1px 6px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* History modal */
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      gap: 12px;
+    }
+
+    .history-item:hover { border-color: var(--orange); background: var(--orange-light); }
+
+    .history-item-info { flex: 1; min-width: 0; }
+
+    .history-item-company {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .history-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .btn-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+
+    .btn-icon:hover { border-color: var(--red); color: var(--red); background: #fff5f5; }
+    .btn-icon.view:hover { border-color: var(--orange); color: var(--orange); background: var(--orange-light); }
+
+    .history-empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .history-empty p { margin-top: 8px; font-size: 12px; }
+
+    /* Info block */
+    .info-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: var(--orange-light);
+      border: 1px solid var(--orange-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #9a3412;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .info-icon { flex-shrink: 0; font-size: 14px; }
+
+    /* Multi-select dropdown */
+    .multiselect { position: relative; }
+
+    .multiselect-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border: 1px solid var(--border-solid);
+      border-radius: 10px;
+      cursor: pointer;
+      background: var(--white);
+      min-height: 42px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      gap: 8px;
+    }
+
+    .multiselect.open .multiselect-trigger {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255,105,74,0.12);
+    }
+
+    .multiselect-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .multiselect-placeholder { font-size: 14px; color: #aaa; }
+
+    .multiselect-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      background: var(--orange-light);
+      border: 1px solid var(--orange-border);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--orange);
+    }
+
+    .multiselect-chip button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--orange);
+      font-size: 14px;
+      padding: 0;
+      line-height: 1;
+      opacity: 0.6;
+    }
+
+    .multiselect-chip button:hover { opacity: 1; }
+
+    .multiselect-arrow {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .multiselect.open .multiselect-arrow { transform: rotate(180deg); }
+
+    .multiselect-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      z-index: 50;
+      overflow: hidden;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .multiselect.open .multiselect-dropdown { display: block; }
+
+    .multiselect-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--mid);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .multiselect-option:hover { background: var(--orange-light); color: var(--dark); }
+
+    .multiselect-option input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--orange);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .multiselect-option.selected { background: var(--orange-light); color: var(--dark); font-weight: 500; }
+
+    @media (max-width: 600px) {
+      .field-row { grid-template-columns: 1fr; }
+      .field-row.triple { grid-template-columns: 1fr; }
+      .checkbox-grid { grid-template-columns: 1fr; }
+      header { padding: 14px 20px; }
+      main { padding: 24px 16px 60px; }
+      .section { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">dbt</div>
+    <span class="logo-text">dbt platform</span>
+  </div>
+  <div class="divider"></div>
+  <span class="subtitle">Demo Discovery</span>
+  <button class="btn-history" onclick="openHistory()">
+    📋 History <span class="history-badge" id="historyBadge">0</span>
+  </button>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</header>
+
+<main>
+  <div class="page-header">
+    <h1><span class="page-header-dot"></span>Pre-demo discovery</h1>
+    <p>Fill this out before booking an SA demo. The more detail you provide, the more tailored the session will be.</p>
+  </div>
+
+  <form id="discoveryForm" novalidate>
+
+    <!-- Section 1: Deal Context -->
+    <div class="section section-c1">
+      <div class="section-header">
+        <div class="section-icon icon-c1">🏢</div>
+        <div>
+          <div class="section-title">Account & deal context</div>
+          <div class="section-desc">Basic info about the prospect and where they are in the process</div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field" id="f-company">
+          <label>Company name <span class="required">*</span></label>
+          <input type="text" id="company" placeholder="Acme Corp" />
+          <span class="error-msg">Required</span>
+          <label style="margin-top:10px;">Salesforce link</label>
+          <input type="url" id="company-website" placeholder="https://dbtlabs.lightning.force.com/…" />
+        </div>
+        <div class="field" id="f-industry">
+          <label>Industry <span class="required">*</span></label>
+          <select id="industry" onchange="toggleIndustryOther()">
+            <option value="">Select industry…</option>
+            <option>Financial services</option>
+            <option>Healthcare / life sciences</option>
+            <option>Retail / e-commerce</option>
+            <option>Technology / SaaS</option>
+            <option>Media / entertainment</option>
+            <option>Manufacturing / logistics</option>
+            <option>Consulting / professional services</option>
+            <option>Government / public sector</option>
+            <option>Other</option>
+          </select>
+          <input type="text" id="industry-other" placeholder="Please specify…" style="display:none; margin-top:8px;" />
+          <span class="error-msg">Required</span>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Sales Director <span class="required">*</span></label>
+          <input type="text" id="ae-name" placeholder="Your name" />
+        </div>
+        <div class="field">
+          <label>Prospect name & title</label>
+          <input type="text" id="prospect-name" placeholder="Jane Smith, Head of Data" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Deal stage</label>
+          <select id="deal-stage" onchange="toggleClosedLost()">
+            <option value="">Select stage…</option>
+            <option>Engage</option>
+            <option>Discover</option>
+            <option>Scope</option>
+            <option>Technical Validation</option>
+            <option>Business Justification</option>
+            <option>Renewal Planning</option>
+            <option>Renewal Discussion</option>
+            <option>Proposal</option>
+            <option>Negotiate</option>
+            <option>Signature Ready</option>
+            <option>Previous Closed Lost</option>
+          </select>
+          <input type="text" id="closed-lost-context" placeholder="Why was it closed lost? What's changed / context for reopening…" style="display:none; margin-top:8px;" />
+        </div>
+        <div class="field">
+          <label>Timeline to decision</label>
+          <select id="timeline">
+            <option value="">Select timeline…</option>
+            <option>Immediate (this quarter)</option>
+            <option>1–3 months</option>
+            <option>3–6 months</option>
+            <option>6+ months / exploratory</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Evaluation scenario</label>
+          <select id="eval-scenario" onchange="toggleEvalOther()">
+            <option value="">Select scenario…</option>
+            <option>Net new — evaluating dbt for the first time</option>
+            <option>dbt Core to dbt platform migration</option>
+            <option>Teams plan upgrade to Enterprise</option>
+            <option>Expanding dbt platform usage</option>
+            <option>On-prem to cloud migration</option>
+            <option>Other</option>
+          </select>
+          <input type="text" id="eval-scenario-other" placeholder="Please specify…" style="display:none; margin-top:8px;" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Budget confirmed?</label>
+          <div class="radio-group" id="budget-group">
+            <label class="radio-item" onclick="selectRadio(this, 'budget-group')">
+              <input type="radio" name="budget" value="Yes" /> Yes
+            </label>
+            <label class="radio-item" onclick="selectRadio(this, 'budget-group')">
+              <input type="radio" name="budget" value="No" /> No
+            </label>
+            <label class="radio-item" onclick="selectRadio(this, 'budget-group')">
+              <input type="radio" name="budget" value="TBD" /> TBD
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Key stakeholders attending</label>
+          <div class="checkbox-grid" id="stakeholder-checks">
+            <label class="checkbox-item"><input type="checkbox" value="Chief Technology Officer (CTO)" onchange="toggleCheck(this)" /> Chief Technology Officer (CTO)</label>
+            <label class="checkbox-item"><input type="checkbox" value="Chief Data Officer (CDO)" onchange="toggleCheck(this)" /> Chief Data Officer (CDO)</label>
+            <label class="checkbox-item"><input type="checkbox" value="VP / Head of Engineering" onchange="toggleCheck(this)" /> VP / Head of Engineering</label>
+            <label class="checkbox-item"><input type="checkbox" value="VP / Head of Data" onchange="toggleCheck(this)" /> VP / Head of Data</label>
+            <label class="checkbox-item"><input type="checkbox" value="Lead / Principal Data Engineer" onchange="toggleCheck(this)" /> Lead / Principal Data Engineer</label>
+            <label class="checkbox-item"><input type="checkbox" value="Data Engineering Team" onchange="toggleCheck(this)" /> Data Engineering Team</label>
+            <label class="checkbox-item"><input type="checkbox" value="Analytics Engineering Team" onchange="toggleCheck(this)" /> Analytics Engineering Team</label>
+            <label class="checkbox-item"><input type="checkbox" value="Data & Analytics Team" onchange="toggleCheck(this)" /> Data & Analytics Team</label>
+            <label class="checkbox-item"><input type="checkbox" value="Business Intelligence (BI) Team" onchange="toggleCheck(this)" /> Business Intelligence (BI) Team</label>
+            <label class="checkbox-item" id="stakeholder-other-check"><input type="checkbox" value="Other" onchange="toggleCheck(this); toggleStakeholderOther(this)" /> Other</label>
+          </div>
+          <input type="text" id="stakeholder-other-text" placeholder="Please specify…" style="display:none; margin-top:8px;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Current Stack -->
+    <div class="section section-c2">
+      <div class="section-header">
+        <div class="section-icon icon-c2">🔧</div>
+        <div>
+          <div class="section-title">Current data stack</div>
+          <div class="section-desc">What tools are they running today?</div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field" id="f-warehouse">
+          <label>Data warehouse / platform <span class="required">*</span></label>
+          <select id="warehouse" onchange="toggleWarehouseExtra()">
+            <option value="">Select warehouse…</option>
+            <option>Snowflake</option>
+            <option>Google BigQuery</option>
+            <option>Databricks</option>
+            <option>Amazon Redshift</option>
+            <option>Amazon Athena</option>
+            <option>Apache Spark</option>
+            <option>Azure Synapse Analytics</option>
+            <option>Microsoft Fabric</option>
+            <option>PostgreSQL</option>
+            <option>Starburst or Trino</option>
+            <option>Teradata</option>
+            <option>Multiple</option>
+            <option>Other</option>
+          </select>
+          <input type="text" id="warehouse-multiple-text" placeholder="List the platforms they use…" style="display:none; margin-top:8px;" />
+          <input type="text" id="warehouse-other-text" placeholder="Please specify…" style="display:none; margin-top:8px;" />
+          <span class="error-msg">Required</span>
+        </div>
+        <div class="field">
+          <label>BI tool(s)</label>
+          <div class="multiselect" id="bi-multiselect">
+            <div class="multiselect-trigger" onclick="toggleMultiselect('bi-multiselect')">
+              <div class="multiselect-chips" id="bi-chips"><span class="multiselect-placeholder">Select BI tools…</span></div>
+              <span class="multiselect-arrow">▾</span>
+            </div>
+            <div class="multiselect-dropdown" id="bi-dropdown">
+              <label class="multiselect-option"><input type="checkbox" value="Tableau" onchange="multiselectChange('bi-multiselect', this)" /> Tableau</label>
+              <label class="multiselect-option"><input type="checkbox" value="Looker" onchange="multiselectChange('bi-multiselect', this)" /> Looker</label>
+              <label class="multiselect-option"><input type="checkbox" value="Microsoft Power BI" onchange="multiselectChange('bi-multiselect', this)" /> Microsoft Power BI</label>
+              <label class="multiselect-option"><input type="checkbox" value="Sigma" onchange="multiselectChange('bi-multiselect', this)" /> Sigma</label>
+              <label class="multiselect-option"><input type="checkbox" value="ThoughtSpot" onchange="multiselectChange('bi-multiselect', this)" /> ThoughtSpot</label>
+              <label class="multiselect-option"><input type="checkbox" value="Metabase" onchange="multiselectChange('bi-multiselect', this)" /> Metabase</label>
+              <label class="multiselect-option"><input type="checkbox" value="Superset / Preset" onchange="multiselectChange('bi-multiselect', this)" /> Superset / Preset</label>
+              <label class="multiselect-option"><input type="checkbox" value="Qlik" onchange="multiselectChange('bi-multiselect', this)" /> Qlik</label>
+              <label class="multiselect-option"><input type="checkbox" value="MicroStrategy" onchange="multiselectChange('bi-multiselect', this)" /> MicroStrategy</label>
+              <label class="multiselect-option"><input type="checkbox" value="SAP BusinessObjects" onchange="multiselectChange('bi-multiselect', this)" /> SAP BusinessObjects</label>
+              <label class="multiselect-option"><input type="checkbox" value="Hex" onchange="multiselectChange('bi-multiselect', this)" /> Hex</label>
+              <label class="multiselect-option"><input type="checkbox" value="Mode" onchange="multiselectChange('bi-multiselect', this)" /> Mode</label>
+              <label class="multiselect-option"><input type="checkbox" value="Other" onchange="multiselectChange('bi-multiselect', this); toggleBiOther(this)" /> Other</label>
+            </div>
+          </div>
+          <input type="text" id="bi-other-text" placeholder="Please specify…" style="display:none; margin-top:8px;" />
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Orchestration</label>
+          <div class="multiselect" id="orch-multiselect">
+            <div class="multiselect-trigger" onclick="toggleMultiselect('orch-multiselect')">
+              <div class="multiselect-chips" id="orch-chips"><span class="multiselect-placeholder">Select orchestration tools…</span></div>
+              <span class="multiselect-arrow">▾</span>
+            </div>
+            <div class="multiselect-dropdown" id="orch-dropdown">
+              <label class="multiselect-option"><input type="checkbox" value="Apache Airflow" onchange="multiselectChange('orch-multiselect', this)" /> Apache Airflow</label>
+              <label class="multiselect-option"><input type="checkbox" value="Prefect" onchange="multiselectChange('orch-multiselect', this)" /> Prefect</label>
+              <label class="multiselect-option"><input type="checkbox" value="Dagster" onchange="multiselectChange('orch-multiselect', this)" /> Dagster</label>
+              <label class="multiselect-option"><input type="checkbox" value="Databricks Workflows" onchange="multiselectChange('orch-multiselect', this)" /> Databricks Workflows</label>
+              <label class="multiselect-option"><input type="checkbox" value="AWS Step Functions" onchange="multiselectChange('orch-multiselect', this)" /> AWS Step Functions</label>
+              <label class="multiselect-option"><input type="checkbox" value="Azure Data Factory (ADF)" onchange="multiselectChange('orch-multiselect', this)" /> Azure Data Factory (ADF)</label>
+              <label class="multiselect-option"><input type="checkbox" value="Google Cloud Composer" onchange="multiselectChange('orch-multiselect', this)" /> Google Cloud Composer</label>
+              <label class="multiselect-option"><input type="checkbox" value="In-house solution" onchange="multiselectChange('orch-multiselect', this)" /> In-house solution</label>
+              <label class="multiselect-option"><input type="checkbox" value="Other" onchange="multiselectChange('orch-multiselect', this); toggleOrchOther(this)" /> Other</label>
+            </div>
+          </div>
+          <input type="text" id="orch-other-text" placeholder="Please specify…" style="display:none; margin-top:8px;" />
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Ingestion tools</label>
+          <div class="multiselect" id="ingest-multiselect">
+            <div class="multiselect-trigger" onclick="toggleMultiselect('ingest-multiselect')">
+              <div class="multiselect-chips" id="ingest-chips"><span class="multiselect-placeholder">Select ingestion tools…</span></div>
+              <span class="multiselect-arrow">▾</span>
+            </div>
+            <div class="multiselect-dropdown" id="ingest-dropdown">
+              <label class="multiselect-option"><input type="checkbox" value="Airbyte" onchange="multiselectChange('ingest-multiselect', this)" /> Airbyte</label>
+              <label class="multiselect-option"><input type="checkbox" value="Fivetran" onchange="multiselectChange('ingest-multiselect', this)" /> Fivetran</label>
+              <label class="multiselect-option"><input type="checkbox" value="Stitch" onchange="multiselectChange('ingest-multiselect', this)" /> Stitch</label>
+              <label class="multiselect-option"><input type="checkbox" value="AWS Glue" onchange="multiselectChange('ingest-multiselect', this)" /> AWS Glue</label>
+              <label class="multiselect-option"><input type="checkbox" value="Azure Data Factory (ADF)" onchange="multiselectChange('ingest-multiselect', this)" /> Azure Data Factory (ADF)</label>
+              <label class="multiselect-option"><input type="checkbox" value="Google Cloud Dataflow" onchange="multiselectChange('ingest-multiselect', this)" /> Google Cloud Dataflow</label>
+
+              <label class="multiselect-option"><input type="checkbox" value="Hevo Data" onchange="multiselectChange('ingest-multiselect', this)" /> Hevo Data</label>
+              <label class="multiselect-option"><input type="checkbox" value="Segment" onchange="multiselectChange('ingest-multiselect', this)" /> Segment</label>
+              <label class="multiselect-option"><input type="checkbox" value="Kafka / Confluent" onchange="multiselectChange('ingest-multiselect', this)" /> Kafka / Confluent</label>
+              <label class="multiselect-option"><input type="checkbox" value="Snowplow" onchange="multiselectChange('ingest-multiselect', this)" /> Snowplow</label>
+              <label class="multiselect-option"><input type="checkbox" value="Other" onchange="multiselectChange('ingest-multiselect', this); toggleIngestOther(this)" /> Other</label>
+            </div>
+          </div>
+          <input type="text" id="ingest-other-text" placeholder="Please specify…" style="display:none; margin-top:8px;" />
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>ELT / ETL tools</label>
+          <div class="multiselect" id="etl-multiselect">
+            <div class="multiselect-trigger" onclick="toggleMultiselect('etl-multiselect')">
+              <div class="multiselect-chips" id="etl-chips"><span class="multiselect-placeholder">Select ELT / ETL tools…</span></div>
+              <span class="multiselect-arrow">▾</span>
+            </div>
+            <div class="multiselect-dropdown" id="etl-dropdown">
+              <label class="multiselect-option"><input type="checkbox" value="Informatica" onchange="multiselectChange('etl-multiselect', this)" /> Informatica</label>
+              <label class="multiselect-option"><input type="checkbox" value="Talend" onchange="multiselectChange('etl-multiselect', this)" /> Talend</label>
+              <label class="multiselect-option"><input type="checkbox" value="Matillion" onchange="multiselectChange('etl-multiselect', this)" /> Matillion</label>
+              <label class="multiselect-option"><input type="checkbox" value="AWS Glue" onchange="multiselectChange('etl-multiselect', this)" /> AWS Glue</label>
+              <label class="multiselect-option"><input type="checkbox" value="Azure Data Factory (ADF)" onchange="multiselectChange('etl-multiselect', this)" /> Azure Data Factory (ADF)</label>
+              <label class="multiselect-option"><input type="checkbox" value="Google Cloud Dataflow" onchange="multiselectChange('etl-multiselect', this)" /> Google Cloud Dataflow</label>
+              <label class="multiselect-option"><input type="checkbox" value="SSIS" onchange="multiselectChange('etl-multiselect', this)" /> SSIS</label>
+              <label class="multiselect-option"><input type="checkbox" value="Pentaho" onchange="multiselectChange('etl-multiselect', this)" /> Pentaho</label>
+              <label class="multiselect-option"><input type="checkbox" value="IBM DataStage" onchange="multiselectChange('etl-multiselect', this)" /> IBM DataStage</label>
+              <label class="multiselect-option"><input type="checkbox" value="Alteryx" onchange="multiselectChange('etl-multiselect', this)" /> Alteryx</label>
+              <label class="multiselect-option"><input type="checkbox" value="WhereScape" onchange="multiselectChange('etl-multiselect', this)" /> WhereScape</label>
+              <label class="multiselect-option"><input type="checkbox" value="ADE (Agile Data Engine)" onchange="multiselectChange('etl-multiselect', this)" /> ADE (Agile Data Engine)</label>
+              <label class="multiselect-option"><input type="checkbox" value="Other" onchange="multiselectChange('etl-multiselect', this); toggleEtlOther(this)" /> Other</label>
+            </div>
+          </div>
+          <input type="text" id="etl-other-text" placeholder="Please specify…" style="display:none; margin-top:8px;" />
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Other relevant tools</label>
+          <input type="text" id="other-tools" placeholder="e.g. Monte Carlo, Atlan, Collibra, Hex, dbt Core…" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Data Transformation -->
+    <div class="section section-c3">
+      <div class="section-header">
+        <div class="section-icon icon-c3">🔄</div>
+        <div>
+          <div class="section-title">How they transform data today</div>
+          <div class="section-desc">What does their current transformation layer look like?</div>
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Current transformation approach</label>
+          <div class="multiselect" id="transform-multiselect">
+            <div class="multiselect-trigger" onclick="toggleMultiselect('transform-multiselect')">
+              <div class="multiselect-chips" id="transform-chips"><span class="multiselect-placeholder">Select transformation methods…</span></div>
+              <span class="multiselect-arrow">▾</span>
+            </div>
+            <div class="multiselect-dropdown" id="transform-dropdown">
+              <label class="multiselect-option"><input type="checkbox" value="Manual SQL scripts" onchange="multiselectChange('transform-multiselect', this)" /> Manual SQL scripts</label>
+              <label class="multiselect-option"><input type="checkbox" value="Stored procedures" onchange="multiselectChange('transform-multiselect', this)" /> Stored procedures</label>
+              <label class="multiselect-option"><input type="checkbox" value="dbt Core (open source)" onchange="multiselectChange('transform-multiselect', this)" /> dbt Core (open source)</label>
+              <label class="multiselect-option"><input type="checkbox" value="Apache Spark / PySpark" onchange="multiselectChange('transform-multiselect', this)" /> Apache Spark / PySpark</label>
+              <label class="multiselect-option"><input type="checkbox" value="ETL tool (Informatica, Talend, etc.)" onchange="multiselectChange('transform-multiselect', this)" /> ETL tool (Informatica, Talend, etc.)</label>
+              <label class="multiselect-option"><input type="checkbox" value="Native warehouse transformations" onchange="multiselectChange('transform-multiselect', this)" /> Native warehouse transformations</label>
+              <label class="multiselect-option"><input type="checkbox" value="No formal transformation layer" onchange="multiselectChange('transform-multiselect', this)" /> No formal transformation layer</label>
+              <label class="multiselect-option"><input type="checkbox" value="Other" onchange="multiselectChange('transform-multiselect', this); toggleTransformOther(this)" /> Other</label>
+            </div>
+          </div>
+          <input type="text" id="transform-other-text" placeholder="Please specify…" style="display:none; margin-top:8px;" />
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Additional context on their transformation setup</label>
+          <textarea id="transform-notes" placeholder="e.g. 500+ stored procs built over 10 years, team writes SQL directly in Snowflake, no version control in place…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: dbt Usage -->
+    <div class="section section-c4">
+      <div class="section-header">
+        <div class="section-icon icon-c4">⚙️</div>
+        <div>
+          <div class="section-title">dbt usage today</div>
+          <div class="section-desc">Where are they on the dbt journey?</div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Current dbt usage <span class="required">*</span></label>
+          <select id="dbt-usage">
+            <option value="">Select…</option>
+            <option>Not using dbt at all</option>
+            <option>Evaluating / just starting</option>
+            <option>dbt Core (open source)</option>
+            <option>dbt Teams</option>
+            <option>dbt platform (current)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Approx. number of dbt models</label>
+          <select id="model-count">
+            <option value="">Select…</option>
+            <option>0 (not using yet)</option>
+            <option>1–100</option>
+            <option>100–500</option>
+            <option>500–2,000</option>
+            <option>2,000–10,000</option>
+            <option>10,000+</option>
+            <option>Unknown</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row triple">
+        <div class="field">
+          <label>Data team size</label>
+          <select id="team-size">
+            <option value="">Select…</option>
+            <option>1–5</option>
+            <option>6–20</option>
+            <option>21–50</option>
+            <option>51–150</option>
+            <option>150+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>dbt users / contributors</label>
+          <select id="dbt-users">
+            <option value="">Select…</option>
+            <option>0 (new)</option>
+            <option>1–5</option>
+            <option>6–20</option>
+            <option>21–50</option>
+            <option>50+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>IDE / editor</label>
+          <select id="ide">
+            <option value="">Select…</option>
+            <option>dbt Cloud IDE</option>
+            <option>VS Code / local</option>
+            <option>Cursor / AI-native</option>
+            <option>JetBrains</option>
+            <option>Mixed</option>
+            <option>N/A</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>How are they running dbt currently?</label>
+          <div class="checkbox-grid" id="run-method-checks">
+            <label class="checkbox-item"><input type="checkbox" value="CLI / terminal" onchange="toggleCheck(this)" /> CLI / terminal</label>
+            <label class="checkbox-item"><input type="checkbox" value="dbt Cloud scheduler" onchange="toggleCheck(this)" /> dbt Cloud scheduler</label>
+            <label class="checkbox-item"><input type="checkbox" value="Apache Airflow" onchange="toggleCheck(this)" /> Apache Airflow</label>
+            <label class="checkbox-item"><input type="checkbox" value="Dagster" onchange="toggleCheck(this)" /> Dagster</label>
+            <label class="checkbox-item"><input type="checkbox" value="Prefect" onchange="toggleCheck(this)" /> Prefect</label>
+            <label class="checkbox-item"><input type="checkbox" value="GitHub Actions" onchange="toggleCheck(this)" /> GitHub Actions</label>
+            <label class="checkbox-item"><input type="checkbox" value="Not scheduling yet" onchange="toggleCheck(this)" /> Not scheduling yet</label>
+            <label class="checkbox-item"><input type="checkbox" value="Unknown" onchange="toggleCheck(this)" /> Unknown</label>
+            <label class="checkbox-item"><input type="checkbox" value="Other" onchange="toggleCheck(this); toggleRunMethodOther(this)" /> Other</label>
+          </div>
+          <input type="text" id="run-method-other-text" placeholder="Please specify…" style="display:none; margin-top:8px;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Pain Points -->
+    <div class="section section-c5">
+      <div class="section-header">
+        <div class="section-icon icon-c5">🎯</div>
+        <div>
+          <div class="section-title">Pain points & motivation</div>
+          <div class="section-desc">Why are they looking at dbt platform now?</div>
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Primary pain points (select all that apply)</label>
+          <div class="checkbox-grid">
+            <label class="checkbox-item"><input type="checkbox" value="No central dev environment / IDE" onchange="toggleCheck(this)" /> No central dev environment</label>
+            <label class="checkbox-item"><input type="checkbox" value="Slow, unreliable CI/CD" onchange="toggleCheck(this)" /> Slow / unreliable CI</label>
+            <label class="checkbox-item"><input type="checkbox" value="No data observability / monitoring" onchange="toggleCheck(this)" /> No observability / monitoring</label>
+            <label class="checkbox-item"><input type="checkbox" value="Hard to scale dbt Core across teams" onchange="toggleCheck(this)" /> Scaling dbt Core across teams</label>
+            <label class="checkbox-item"><input type="checkbox" value="Lack of data governance / access controls" onchange="toggleCheck(this)" /> Governance / access controls</label>
+            <label class="checkbox-item"><input type="checkbox" value="No semantic layer / metrics consistency" onchange="toggleCheck(this)" /> Inconsistent metrics / no semantic layer</label>
+            <label class="checkbox-item"><input type="checkbox" value="Siloed projects / hard to share models" onchange="toggleCheck(this)" /> Siloed projects / hard to share</label>
+            <label class="checkbox-item"><input type="checkbox" value="Developer productivity / too much manual work" onchange="toggleCheck(this)" /> Developer productivity</label>
+            <label class="checkbox-item"><input type="checkbox" value="Docs and lineage are poor or nonexistent" onchange="toggleCheck(this)" /> Poor docs & lineage</label>
+            <label class="checkbox-item"><input type="checkbox" value="Cost / infra overhead of self-managing" onchange="toggleCheck(this)" /> Cost / self-managed overhead</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>What's triggering this evaluation right now?</label>
+          <textarea id="trigger" placeholder="e.g. migrating to Snowflake, team grew 3x, compliance audit, dbt Core becoming unmaintainable…"></textarea>
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>What does success look like for them?</label>
+          <textarea id="success" placeholder="e.g. all 15 data engineers on one platform, pipelines run in <30 mins, trust in metrics across teams…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Demo Focus -->
+    <div class="section section-c6">
+      <div class="section-header">
+        <div class="section-icon icon-c6">🎬</div>
+        <div>
+          <div class="section-title">Demo focus areas</div>
+          <div class="section-desc">What should the SA prioritize in the session?</div>
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Features / capabilities to highlight (select all relevant)</label>
+          <div class="checkbox-grid">
+            <label class="checkbox-item"><input type="checkbox" value="dbt Cloud IDE / dbt Studio" onchange="toggleCheck(this)" /> dbt Studio (cloud IDE)</label>
+            <label class="checkbox-item"><input type="checkbox" value="dbt Copilot (AI features)" onchange="toggleCheck(this)" /> dbt Copilot (AI)</label>
+            <label class="checkbox-item"><input type="checkbox" value="CI/CD and job scheduling" onchange="toggleCheck(this)" /> CI/CD & job scheduling</label>
+            <label class="checkbox-item"><input type="checkbox" value="dbt Mesh (multi-project, cross-project refs)" onchange="toggleCheck(this)" /> dbt Mesh</label>
+            <label class="checkbox-item"><input type="checkbox" value="Semantic Layer" onchange="toggleCheck(this)" /> Semantic Layer</label>
+            <label class="checkbox-item"><input type="checkbox" value="dbt Canvas" onchange="toggleCheck(this)" /> dbt Canvas</label>
+            <label class="checkbox-item"><input type="checkbox" value="Catalog (Docs and lineage)" onchange="toggleCheck(this)" /> Catalog (Docs and lineage)</label>
+            <label class="checkbox-item"><input type="checkbox" value="Exposures" onchange="toggleCheck(this)" /> Exposures</label>
+            <label class="checkbox-item"><input type="checkbox" value="Enterprise Security, RBAC & SSO" onchange="toggleCheck(this)" /> Enterprise Security, RBAC & SSO</label>
+            <label class="checkbox-item"><input type="checkbox" value="Observability / source freshness / alerts" onchange="toggleCheck(this)" /> Observability & alerts</label>
+            <label class="checkbox-item"><input type="checkbox" value="dbt Core to platform migration path" onchange="toggleCheck(this)" /> dbt Core → platform migration</label>
+            <label class="checkbox-item"><input type="checkbox" value="MCP (Model Context Protocol)" onchange="toggleCheck(this)" /> MCP</label>
+            <label class="checkbox-item"><input type="checkbox" value="State Aware Orchestration" onchange="toggleCheck(this)" /> State Aware Orchestration</label>
+            <label class="checkbox-item"><input type="checkbox" value="Fusion" onchange="toggleCheck(this)" /> Fusion</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Competitors in play</label>
+          <div class="multiselect" id="competitor-multiselect">
+            <div class="multiselect-trigger" onclick="toggleMultiselect('competitor-multiselect')">
+              <div class="multiselect-chips" id="competitor-chips"><span class="multiselect-placeholder">Select competitors…</span></div>
+              <span class="multiselect-arrow">▾</span>
+            </div>
+            <div class="multiselect-dropdown" id="competitor-dropdown">
+              <label class="multiselect-option"><input type="checkbox" value="Native warehouse transformations (stored procs)" onchange="multiselectChange('competitor-multiselect', this)" /> Native warehouse transformations (stored procs)</label>
+              <label class="multiselect-option"><input type="checkbox" value="Databricks (DLT, SDP)" onchange="multiselectChange('competitor-multiselect', this)" /> Databricks (DLT, SDP)</label>
+              <label class="multiselect-option"><input type="checkbox" value="dbt Core (open source)" onchange="multiselectChange('competitor-multiselect', this)" /> dbt Core (open source)</label>
+              <label class="multiselect-option"><input type="checkbox" value="Coalesce" onchange="multiselectChange('competitor-multiselect', this)" /> Coalesce</label>
+              <label class="multiselect-option"><input type="checkbox" value="Matillion" onchange="multiselectChange('competitor-multiselect', this)" /> Matillion</label>
+              <label class="multiselect-option"><input type="checkbox" value="BigQuery Dataform" onchange="multiselectChange('competitor-multiselect', this)" /> BigQuery Dataform</label>
+              <label class="multiselect-option"><input type="checkbox" value="Informatica" onchange="multiselectChange('competitor-multiselect', this)" /> Informatica</label>
+              <label class="multiselect-option"><input type="checkbox" value="Alteryx" onchange="multiselectChange('competitor-multiselect', this)" /> Alteryx</label>
+              <label class="multiselect-option"><input type="checkbox" value="Other" onchange="multiselectChange('competitor-multiselect', this); toggleCompetitorOther(this)" /> Other</label>
+            </div>
+          </div>
+          <input type="text" id="competitor-other-text" placeholder="Please specify…" style="display:none; margin-top:8px;" />
+        </div>
+      </div>
+
+      <div class="field-row single">
+        <div class="field">
+          <label>Anything specific you want the SA to prepare or address?</label>
+          <textarea id="sa-notes" placeholder="e.g. they're nervous about vendor lock-in, want to see a live Snowflake connection, have a specific DAG they want walked through…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" onclick="generateBrief()">
+        ✦ Generate &amp; send demo brief
+      </button>
+      <button type="button" class="btn btn-secondary" onclick="saveDraft()">
+        Save draft
+      </button>
+      <button type="button" class="btn btn-ghost" onclick="clearForm()">
+        Clear form
+      </button>
+    </div>
+
+  </form>
+
+  <!-- Setup instructions (shown until Formspree is configured) -->
+  <div id="formspreeSetup" class="section" style="margin-top:24px; border: 2px dashed var(--border-solid);">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fffbeb;border-color:#fde68a;">⚙️</div>
+      <div>
+        <div class="section-title">One-time setup: enable email delivery</div>
+        <div class="section-desc">Takes 2 minutes. Do this once and submissions will be emailed straight to you.</div>
+      </div>
+    </div>
+    <ol style="padding-left:20px; font-size:14px; color:var(--mid); line-height:2.2; margin:0;">
+      <li>Go to <a href="https://formspree.io" target="_blank" style="color:var(--orange);font-weight:600;">formspree.io</a> and create a free account</li>
+      <li>Click <strong>+ New Form</strong>, give it a name (e.g. <em>dbt Demo Discovery</em>), set the email to <code style="background:var(--bg);padding:2px 6px;border-radius:5px;font-size:12px;">rachel.ryan@dbtlabs.com</code></li>
+      <li>Copy your form ID — it's the code after <code style="background:var(--bg);padding:2px 6px;border-radius:5px;font-size:12px;">/f/</code> in your endpoint URL (e.g. <code style="background:var(--bg);padding:2px 6px;border-radius:5px;font-size:12px;">abcd1234</code>)</li>
+      <li>Open <code style="background:var(--bg);padding:2px 6px;border-radius:5px;font-size:12px;">index.html</code> in a text editor, find <code style="background:var(--bg);padding:2px 6px;border-radius:5px;font-size:12px;">const FORMSPREE_ID = 'YOUR_FORM_ID'</code> and replace <code style="background:var(--bg);padding:2px 6px;border-radius:5px;font-size:12px;">YOUR_FORM_ID</code> with your ID</li>
+      <li>Save the file — the <strong>Send to Rachel</strong> button will now email every submission automatically 🎉</li>
+    </ol>
+  </div>
+
+</main>
+
+<!-- Brief Modal -->
+<div class="modal-overlay" id="briefModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2>Demo brief</h2>
+        <p>Review, then send it to Rachel to book the demo.</p>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setup-banner" id="setupBanner">
+        <strong>⚙️ Setup needed:</strong> To enable email delivery, open <code>index.html</code>, find <code>FORMSPREE_ID</code> at the top of the &lt;script&gt; and replace <code>'YOUR_FORM_ID'</code> with your <a href="https://formspree.io" target="_blank" style="color:inherit">Formspree</a> form ID. Takes 2 minutes — see instructions below the form.
+      </div>
+      <div class="brief-output" id="briefOutput"></div>
+    </div>
+    <div class="modal-footer" style="flex-direction:column; gap:10px; align-items:flex-start;">
+      <div style="display:flex; gap:10px; width:100%; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-send" id="sendBtn" onclick="sendToRachel()">
+          📨 Send to Rachel
+        </button>
+        <button class="btn btn-secondary" onclick="copyBrief()">Copy to clipboard</button>
+        <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+        <span class="copy-success" id="copySuccess">Copied!</span>
+      </div>
+      <div class="modal-send-status" id="sendStatus"></div>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay" id="historyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2>Submission history</h2>
+        <p>All briefs saved in this browser.</p>
+      </div>
+      <button class="modal-close" onclick="closeHistory()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="history-list" id="historyList"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeHistory()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─────────────────────────────────────────────────────────────
+  //  CONFIG — replace with your Formspree form ID
+  //  1. Go to https://formspree.io and sign up (free)
+  //  2. Create a new form, set the email to rachel.ryan@dbtlabs.com
+  //  3. Copy the form ID (the part after /f/ in your endpoint)
+  //  4. Paste it below, e.g.  const FORMSPREE_ID = 'abcd1234';
+  // ─────────────────────────────────────────────────────────────
+  const FORMSPREE_ID = 'xqejqkzg';
+
+  // ─────────────────────────────────────────────────────────────
+  //  Send brief to Rachel via Formspree
+  // ─────────────────────────────────────────────────────────────
+  let _lastSubmitData = null;
+
+  async function sendToRachel() {
+    if (FORMSPREE_ID === 'YOUR_FORM_ID') {
+      document.getElementById('setupBanner').classList.add('show');
+      setStatus('Formspree not configured yet — see the yellow banner above.', 'err');
+      return;
+    }
+
+    const btn = document.getElementById('sendBtn');
+    const brief = document.getElementById('briefOutput').textContent;
+    const d = _lastSubmitData;
+
+    btn.classList.add('loading');
+    btn.textContent = '⏳ Sending…';
+    setStatus('', '');
+
+    const payload = {
+      _subject: `Demo request: ${d?.company || 'Unknown'} — ${d?.aeName || ''}`,
+      company:      d?.company      || '—',
+      salesforce:   d?.website      || '—',
+      industry:     d?.industry     || '—',
+      sales_director: d?.aeName     || '—',
+      prospect:     d?.prospectName || '—',
+      deal_stage:   d?.dealStage    || '—',
+      timeline:     d?.timeline     || '—',
+      warehouse:    d?.warehouse    || '—',
+      demo_focus:   (d?.demoFocus   || []).join(', ') || '—',
+      brief,
+    };
+
+    try {
+      const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        btn.classList.remove('loading');
+        btn.classList.add('sent');
+        btn.textContent = '✓ Sent to Rachel!';
+        setStatus('Brief emailed to rachel.ryan@dbtlabs.com', 'ok');
+      } else {
+        throw new Error(json?.error || 'Submission failed');
+      }
+    } catch (err) {
+      btn.classList.remove('loading');
+      btn.classList.add('error');
+      btn.textContent = '✕ Failed — try again';
+      setTimeout(() => {
+        btn.classList.remove('error');
+        btn.textContent = '📨 Send to Rachel';
+      }, 3000);
+      setStatus(`Error: ${err.message}`, 'err');
+    }
+  }
+
+  function setStatus(msg, type) {
+    const el = document.getElementById('sendStatus');
+    el.textContent = msg;
+    el.className = 'modal-send-status' + (msg ? ' show' : '') + (type ? ' ' + type : '');
+  }
+
+  // ---- Tag input ----
+  const tagData = { 'bi-tags': [], 'orch-tags': [], 'ingest-tags': [] };
+  const tagContainers = { 'bi-tags': 'bi-container', 'orch-tags': 'orch-container', 'ingest-tags': 'ingest-container' };
+  const tagInputs = { 'bi-tags': 'bi-input', 'orch-tags': 'orch-input', 'ingest-tags': 'ingest-input' };
+
+  function handleTagInput(e, group) {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const val = e.target.value.trim().replace(/,$/, '');
+      if (val) addTag(group, val);
+      e.target.value = '';
+    } else if (e.key === 'Backspace' && e.target.value === '' && tagData[group].length) {
+      removeTag(group, tagData[group].length - 1);
+    }
+  }
+
+  function addTag(group, value) {
+    if (tagData[group].includes(value)) return;
+    tagData[group].push(value);
+    renderTags(group);
+  }
+
+  function removeTag(group, index) {
+    tagData[group].splice(index, 1);
+    renderTags(group);
+  }
+
+  function renderTags(group) {
+    const container = document.getElementById(tagContainers[group]);
+    const input = document.getElementById(tagInputs[group]);
+    // Remove existing tags
+    container.querySelectorAll('.tag').forEach(t => t.remove());
+    tagData[group].forEach((tag, i) => {
+      const el = document.createElement('div');
+      el.className = 'tag';
+      el.innerHTML = `${tag} <button type="button" onclick="removeTag('${group}', ${i})">×</button>`;
+      container.insertBefore(el, input);
+    });
+  }
+
+  // ---- Radio pills ----
+  function toggleEvalOther() {
+    const val = document.getElementById('eval-scenario').value;
+    const field = document.getElementById('eval-scenario-other');
+    field.style.display = val === 'Other' ? 'block' : 'none';
+    if (val !== 'Other') field.value = '';
+  }
+
+  function toggleClosedLost() {
+    const val = document.getElementById('deal-stage').value;
+    const field = document.getElementById('closed-lost-context');
+    field.style.display = val === 'Previous Closed Lost' ? 'block' : 'none';
+    if (val !== 'Previous Closed Lost') field.value = '';
+  }
+
+  function toggleWarehouseExtra() {
+    const val = document.getElementById('warehouse').value;
+    document.getElementById('warehouse-multiple-text').style.display = val === 'Multiple' ? 'block' : 'none';
+    document.getElementById('warehouse-other-text').style.display = val === 'Other' ? 'block' : 'none';
+    if (val !== 'Multiple') document.getElementById('warehouse-multiple-text').value = '';
+    if (val !== 'Other') document.getElementById('warehouse-other-text').value = '';
+  }
+
+  // ---- Multi-select dropdown ----
+  function toggleMultiselect(id) {
+    const el = document.getElementById(id);
+    const isOpen = el.classList.contains('open');
+    document.querySelectorAll('.multiselect.open').forEach(m => m.classList.remove('open'));
+    if (!isOpen) el.classList.add('open');
+  }
+
+  function multiselectChange(id, cb) {
+    const option = cb.closest('.multiselect-option');
+    option.classList.toggle('selected', cb.checked);
+    renderMultiselectChips(id);
+  }
+
+  function renderMultiselectChips(id) {
+    const el = document.getElementById(id);
+    const chipsEl = el.querySelector('.multiselect-chips');
+    const checked = [...el.querySelectorAll('input[type="checkbox"]:checked')];
+    if (!checked.length) {
+      chipsEl.innerHTML = '<span class="multiselect-placeholder">Select orchestration tools…</span>';
+      return;
+    }
+    chipsEl.innerHTML = checked.map(c => `
+      <span class="multiselect-chip">${c.value}
+        <button type="button" onclick="removeMultiselectChip('${id}', '${c.value.replace(/'/g, "\\'")}')">×</button>
+      </span>`).join('');
+  }
+
+  function removeMultiselectChip(id, value) {
+    const el = document.getElementById(id);
+    const cb = [...el.querySelectorAll('input[type="checkbox"]')].find(c => c.value === value);
+    if (cb) {
+      cb.checked = false;
+      cb.closest('.multiselect-option').classList.remove('selected');
+      cb.dispatchEvent(new Event('change'));
+    }
+    renderMultiselectChips(id);
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.multiselect')) {
+      document.querySelectorAll('.multiselect.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
+  function toggleTransformOther(cb) {
+    const field = document.getElementById('transform-other-text');
+    field.style.display = cb.checked ? 'block' : 'none';
+    if (!cb.checked) field.value = '';
+  }
+
+  function toggleBiOther(cb) {
+    const field = document.getElementById('bi-other-text');
+    field.style.display = cb.checked ? 'block' : 'none';
+    if (!cb.checked) field.value = '';
+  }
+
+  function toggleEtlOther(cb) {
+    const field = document.getElementById('etl-other-text');
+    field.style.display = cb.checked ? 'block' : 'none';
+    if (!cb.checked) field.value = '';
+  }
+
+  function toggleIngestOther(cb) {
+    const field = document.getElementById('ingest-other-text');
+    field.style.display = cb.checked ? 'block' : 'none';
+    if (!cb.checked) field.value = '';
+  }
+
+  function toggleOrchOther(cb) {
+    const field = document.getElementById('orch-other-text');
+    field.style.display = cb.checked ? 'block' : 'none';
+    if (!cb.checked) field.value = '';
+  }
+
+  function toggleRunMethodOther(cb) {
+    const field = document.getElementById('run-method-other-text');
+    field.style.display = cb.checked ? 'block' : 'none';
+    if (!cb.checked) field.value = '';
+  }
+
+  function toggleCompetitorOther(cb) {
+    const field = document.getElementById('competitor-other-text');
+    field.style.display = cb.checked ? 'block' : 'none';
+    if (!cb.checked) field.value = '';
+  }
+
+  function toggleStakeholderOther(cb) {
+    const field = document.getElementById('stakeholder-other-text');
+    field.style.display = cb.checked ? 'block' : 'none';
+    if (!cb.checked) field.value = '';
+  }
+
+  function toggleIndustryOther() {
+    const sel = document.getElementById('industry');
+    const other = document.getElementById('industry-other');
+    other.style.display = sel.value === 'Other' ? 'block' : 'none';
+    if (sel.value !== 'Other') other.value = '';
+  }
+
+  function selectRadio(el, group) {
+    document.querySelectorAll(`#${group} .radio-item`).forEach(r => r.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // ---- Checkbox styling ----
+  function toggleCheck(cb) {
+    cb.closest('.checkbox-item').classList.toggle('checked', cb.checked);
+  }
+
+  // ---- Progress ----
+  function updateProgress() {
+    const fields = ['company', 'industry', 'ae-name', 'warehouse', 'dbt-usage'];
+    const filled = fields.filter(id => document.getElementById(id)?.value).length;
+    document.getElementById('progressFill').style.width = `${(filled / fields.length) * 100}%`;
+  }
+
+  document.getElementById('discoveryForm').addEventListener('input', updateProgress);
+
+  // ---- Validation ----
+  function validateForm() {
+    const required = [
+      { id: 'company', field: 'f-company' },
+      { id: 'industry', field: 'f-industry' },
+      { id: 'warehouse', field: 'f-warehouse' },
+    ];
+    let valid = true;
+    required.forEach(({ id, field }) => {
+      const el = document.getElementById(id);
+      const wrapper = document.getElementById(field);
+      if (!el.value) {
+        wrapper?.classList.add('field-error');
+        valid = false;
+      } else {
+        wrapper?.classList.remove('field-error');
+      }
+    });
+    return valid;
+  }
+
+  // ---- Collect data ----
+  function getChecked(containerId) {
+    return [...document.querySelectorAll(`#${containerId} input[type="checkbox"]:checked`)]
+      .map(c => c.value);
+  }
+
+  function getRadio(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : '';
+  }
+
+  function collectData() {
+    return {
+      company: document.getElementById('company').value,
+      industry: document.getElementById('industry').value,
+      aeName: document.getElementById('ae-name').value,
+      prospectName: document.getElementById('prospect-name').value,
+      dealStage: document.getElementById('deal-stage').value,
+      timeline: document.getElementById('timeline').value,
+      budget: getRadio('budget'),
+      stakeholders: [...document.querySelectorAll('#stakeholder-checks input:checked')].map(c => c.value).join(', '),
+      warehouse: document.getElementById('warehouse').value,
+      biTools: tagData['bi-tags'],
+      orchestration: tagData['orch-tags'],
+      ingestion: tagData['ingest-tags'],
+      otherTools: document.getElementById('other-tools').value,
+      dbtUsage: document.getElementById('dbt-usage').value,
+      modelCount: document.getElementById('model-count').value,
+      teamSize: document.getElementById('team-size').value,
+      dbtUsers: document.getElementById('dbt-users').value,
+      ide: document.getElementById('ide').value,
+      runMethods: getChecked('run-method-checks'),
+      painPoints: getChecked(document.querySelector('#discoveryForm .section:nth-child(5) .checkbox-grid').parentElement.id || '') || getCheckboxValues('painPoints'),
+      trigger: document.getElementById('trigger').value,
+      success: document.getElementById('success').value,
+      demoFocus: getChecked(document.querySelector('#discoveryForm .section:nth-child(6) .checkbox-grid').parentElement?.id || ''),
+      competitors: [],
+      saNotes: document.getElementById('sa-notes').value,
+    };
+  }
+
+  function getCheckboxValues(section) {
+    // Fallback: get all checked in sections 4-5
+    return [];
+  }
+
+  // ---- Generate brief ----
+  function generateBrief() {
+    if (!validateForm()) {
+      showToast('⚠️ Please fill in the required fields');
+      return;
+    }
+
+    const d = collectDataRaw();
+    const brief = buildBrief(d);
+    _lastSubmitData = d;
+
+    saveToHistory(d.company, d.industry, brief);
+    document.getElementById('briefOutput').textContent = brief;
+
+    // Reset send button state for each new brief
+    const btn = document.getElementById('sendBtn');
+    btn.className = 'btn btn-primary btn-send';
+    btn.textContent = '📨 Send to Rachel';
+    setStatus('', '');
+
+    // Show setup warning if Formspree not configured
+    document.getElementById('setupBanner').classList.toggle('show', FORMSPREE_ID === 'YOUR_FORM_ID');
+
+    document.getElementById('briefModal').classList.add('open');
+  }
+
+  function collectDataRaw() {
+    // Collect all checkboxes by section
+    const allCheckboxSections = document.querySelectorAll('.checkbox-grid');
+    const runMethods = [...allCheckboxSections[0].querySelectorAll('input:checked')].map(c => {
+      if (c.value === 'Other') {
+        const t = document.getElementById('run-method-other-text').value.trim();
+        return t ? t : 'Other';
+      }
+      return c.value;
+    });
+    const painPoints = [...allCheckboxSections[1].querySelectorAll('input:checked')].map(c => c.value);
+    const demoFocus  = [...allCheckboxSections[2].querySelectorAll('input:checked')].map(c => c.value);
+    const competitors = [...document.querySelectorAll('#competitor-multiselect input[type="checkbox"]:checked')].map(c => {
+      if (c.value === 'Other') {
+        const t = document.getElementById('competitor-other-text').value.trim();
+        return t ? t : 'Other';
+      }
+      return c.value;
+    });
+
+    return {
+      company:      document.getElementById('company').value || '—',
+      website:      document.getElementById('company-website').value || '—',
+      industry:     document.getElementById('industry').value === 'Other'
+                    ? (document.getElementById('industry-other').value || 'Other')
+                    : (document.getElementById('industry').value || '—'),
+      aeName:       document.getElementById('ae-name').value || '—',
+      prospectName: document.getElementById('prospect-name').value || '—',
+      evalScenario: (() => {
+                      const val = document.getElementById('eval-scenario').value;
+                      if (val === 'Other') {
+                        const t = document.getElementById('eval-scenario-other').value.trim();
+                        return t ? t : 'Other';
+                      }
+                      return val || '—';
+                    })(),
+      dealStage:    (() => {
+                      const val = document.getElementById('deal-stage').value;
+                      if (val === 'Previous Closed Lost') {
+                        const ctx = document.getElementById('closed-lost-context').value.trim();
+                        return ctx ? `Previous Closed Lost — ${ctx}` : 'Previous Closed Lost';
+                      }
+                      return val || '—';
+                    })(),
+      timeline:     document.getElementById('timeline').value || '—',
+      budget:       getRadio('budget') || '—',
+      stakeholders: (() => {
+                      const checked = [...document.querySelectorAll('#stakeholder-checks input:checked')].map(c => {
+                        if (c.value === 'Other') {
+                          const t = document.getElementById('stakeholder-other-text').value.trim();
+                          return t ? t : 'Other';
+                        }
+                        return c.value;
+                      });
+                      return checked.length ? checked.join(', ') : '—';
+                    })(),
+      warehouse:    (() => {
+                      const val = document.getElementById('warehouse').value;
+                      if (val === 'Multiple') {
+                        const t = document.getElementById('warehouse-multiple-text').value.trim();
+                        return t ? `Multiple (${t})` : 'Multiple';
+                      }
+                      if (val === 'Other') {
+                        const t = document.getElementById('warehouse-other-text').value.trim();
+                        return t ? t : 'Other';
+                      }
+                      return val || '—';
+                    })(),
+      biTools:      (() => {
+                      const checked = [...document.querySelectorAll('#bi-multiselect input[type="checkbox"]:checked')].map(c => {
+                        if (c.value === 'Other') {
+                          const t = document.getElementById('bi-other-text').value.trim();
+                          return t ? t : 'Other';
+                        }
+                        return c.value;
+                      });
+                      return checked.length ? checked.join(', ') : '—';
+                    })(),
+      orchestration: (() => {
+                       const checked = [...document.querySelectorAll('#orch-multiselect input[type="checkbox"]:checked')].map(c => {
+                         if (c.value === 'Other') {
+                           const t = document.getElementById('orch-other-text').value.trim();
+                           return t ? t : 'Other';
+                         }
+                         return c.value;
+                       });
+                       return checked.length ? checked.join(', ') : '—';
+                     })(),
+      ingestion:    (() => {
+                      const checked = [...document.querySelectorAll('#ingest-multiselect input[type="checkbox"]:checked')].map(c => {
+                        if (c.value === 'Other') {
+                          const t = document.getElementById('ingest-other-text').value.trim();
+                          return t ? t : 'Other';
+                        }
+                        return c.value;
+                      });
+                      return checked.length ? checked.join(', ') : '—';
+                    })(),
+      etlTools:     (() => {
+                      const checked = [...document.querySelectorAll('#etl-multiselect input[type="checkbox"]:checked')].map(c => {
+                        if (c.value === 'Other') {
+                          const t = document.getElementById('etl-other-text').value.trim();
+                          return t ? t : 'Other';
+                        }
+                        return c.value;
+                      });
+                      return checked.length ? checked.join(', ') : '—';
+                    })(),
+      otherTools:   document.getElementById('other-tools').value || '—',
+      transformMethods: (() => {
+                          const checked = [...document.querySelectorAll('#transform-multiselect input[type="checkbox"]:checked')].map(c => {
+                            if (c.value === 'Other') {
+                              const t = document.getElementById('transform-other-text').value.trim();
+                              return t ? t : 'Other';
+                            }
+                            return c.value;
+                          });
+                          return checked.length ? checked.join(', ') : '—';
+                        })(),
+      transformNotes: document.getElementById('transform-notes').value || '—',
+      dbtUsage:     document.getElementById('dbt-usage').value || '—',
+      modelCount:   document.getElementById('model-count').value || '—',
+      teamSize:     document.getElementById('team-size').value || '—',
+      dbtUsers:     document.getElementById('dbt-users').value || '—',
+      ide:          document.getElementById('ide').value || '—',
+      runMethods:   runMethods.length ? runMethods : ['—'],
+      painPoints:   painPoints.length ? painPoints : ['—'],
+      trigger:      document.getElementById('trigger').value || '—',
+      success:      document.getElementById('success').value || '—',
+      demoFocus:    demoFocus.length ? demoFocus : ['—'],
+      competitors:  competitors.length ? competitors : ['None selected'],
+      saNotes:      document.getElementById('sa-notes').value || '—',
+    };
+  }
+
+  function buildBrief(d) {
+    const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    return `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+dbt platform — DEMO BRIEF
+Generated ${date}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ACCOUNT
+  Company:         ${d.company}
+  Salesforce:      ${d.website}
+  Industry:        ${d.industry}
+  AE:              ${d.aeName}
+  Prospect:        ${d.prospectName}
+  Stakeholders:    ${d.stakeholders}
+
+DEAL
+  Evaluation:      ${d.evalScenario}
+  Stage:           ${d.dealStage}
+  Timeline:        ${d.timeline}
+  Budget:          ${d.budget}
+
+──────────────────────────────────────────
+CURRENT STACK
+  Warehouse:       ${d.warehouse}
+  BI:              ${d.biTools}
+  Orchestration:   ${d.orchestration}
+  Ingestion:       ${d.ingestion}
+  ELT / ETL:       ${d.etlTools}
+  Other tools:     ${d.otherTools}
+  Transformation:  ${d.transformMethods}
+  Transform notes: ${d.transformNotes}
+
+dbt TODAY
+  Usage:           ${d.dbtUsage}
+  Models:          ${d.modelCount}
+  Data team:       ${d.teamSize}
+  dbt contributors: ${d.dbtUsers}
+  Editor / IDE:    ${d.ide}
+  How they run it: ${d.runMethods.join(', ')}
+
+──────────────────────────────────────────
+PAIN POINTS
+${d.painPoints.map(p => `  • ${p}`).join('\n')}
+
+WHAT'S TRIGGERING THIS EVALUATION
+  ${d.trigger}
+
+WHAT SUCCESS LOOKS LIKE
+  ${d.success}
+
+──────────────────────────────────────────
+DEMO FOCUS
+${d.demoFocus.map(f => `  ✓ ${f}`).join('\n')}
+
+COMPETITORS IN PLAY
+  ${d.competitors.join(', ')}
+
+NOTES FOR SA
+  ${d.saNotes}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+  }
+
+  // ---- Copy ----
+  // ---- History ----
+  function getHistory() {
+    return JSON.parse(localStorage.getItem('dbt_discovery_history') || '[]');
+  }
+
+  function saveHistory(history) {
+    localStorage.setItem('dbt_discovery_history', JSON.stringify(history));
+    updateHistoryBadge();
+  }
+
+  function updateHistoryBadge() {
+    document.getElementById('historyBadge').textContent = getHistory().length;
+  }
+
+  function saveToHistory(company, industry, brief) {
+    const history = getHistory();
+    history.unshift({
+      id: Date.now(),
+      company: company || 'Unknown company',
+      industry: industry || '',
+      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      brief,
+    });
+    saveHistory(history);
+  }
+
+  function openHistory() {
+    renderHistoryList();
+    document.getElementById('historyModal').classList.add('open');
+  }
+
+  function closeHistory() {
+    document.getElementById('historyModal').classList.remove('open');
+  }
+
+  function renderHistoryList() {
+    const history = getHistory();
+    const container = document.getElementById('historyList');
+    if (!history.length) {
+      container.innerHTML = '<div class="history-empty">📭 No submissions yet<p>Generate your first brief and it will appear here.</p></div>';
+      return;
+    }
+    container.innerHTML = history.map(entry => `
+      <div class="history-item" onclick="viewHistoryEntry(${entry.id})">
+        <div class="history-item-info">
+          <div class="history-item-company">${entry.company}</div>
+          <div class="history-item-meta">${entry.industry ? entry.industry + ' · ' : ''}${entry.date}</div>
+        </div>
+        <div class="history-item-actions" onclick="event.stopPropagation()">
+          <button class="btn-icon view" title="View brief" onclick="viewHistoryEntry(${entry.id})">👁</button>
+          <button class="btn-icon" title="Delete" onclick="deleteHistoryEntry(${entry.id})">🗑</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function viewHistoryEntry(id) {
+    const entry = getHistory().find(e => e.id === id);
+    if (!entry) return;
+    document.getElementById('briefOutput').textContent = entry.brief;
+    closeHistory();
+    document.getElementById('briefModal').classList.add('open');
+  }
+
+  function deleteHistoryEntry(id) {
+    const history = getHistory().filter(e => e.id !== id);
+    saveHistory(history);
+    renderHistoryList();
+    showToast('Entry deleted');
+  }
+
+  document.getElementById('historyModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('historyModal')) closeHistory();
+  });
+
+  function copyBrief() {
+    const text = document.getElementById('briefOutput').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const el = document.getElementById('copySuccess');
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2500);
+    });
+  }
+
+  function closeModal() {
+    document.getElementById('briefModal').classList.remove('open');
+  }
+
+  document.getElementById('briefModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('briefModal')) closeModal();
+  });
+
+  // ---- Save draft ----
+  function saveDraft() {
+    const data = collectDataRaw();
+    localStorage.setItem('dbt_discovery_draft', JSON.stringify({
+      ...data,
+      biTagsRaw: tagData['bi-tags'],
+      orchTagsRaw: tagData['orch-tags'],
+      ingestTagsRaw: tagData['ingest-tags'],
+    }));
+    showToast('✓ Draft saved');
+  }
+
+  function loadDraft() {
+    const raw = localStorage.getItem('dbt_discovery_draft');
+    if (!raw) return;
+    try {
+      const d = JSON.parse(raw);
+      const set = (id, val) => { const el = document.getElementById(id); if (el && val && val !== '—') el.value = val; };
+      set('company', d.company); set('company-website', d.website); set('industry', d.industry); set('ae-name', d.aeName);
+      set('prospect-name', d.prospectName); set('deal-stage', d.dealStage);
+      set('timeline', d.timeline);
+      set('warehouse', d.warehouse); set('other-tools', d.otherTools);
+      set('dbt-usage', d.dbtUsage); set('model-count', d.modelCount);
+      set('team-size', d.teamSize); set('dbt-users', d.dbtUsers); set('ide', d.ide);
+      set('trigger', d.trigger); set('success', d.success); set('sa-notes', d.saNotes);
+      if (d.biTagsRaw) { tagData['bi-tags'] = d.biTagsRaw; renderTags('bi-tags'); }
+      if (d.orchTagsRaw) { tagData['orch-tags'] = d.orchTagsRaw; renderTags('orch-tags'); }
+      if (d.ingestTagsRaw) { tagData['ingest-tags'] = d.ingestTagsRaw; renderTags('ingest-tags'); }
+      updateProgress();
+    } catch(e) {}
+  }
+
+  function clearForm() {
+    if (!confirm('Clear all fields?')) return;
+    document.getElementById('discoveryForm').reset();
+    ['bi-tags', 'orch-tags', 'ingest-tags'].forEach(g => { tagData[g] = []; renderTags(g); });
+    document.querySelectorAll('.checkbox-item').forEach(el => el.classList.remove('checked'));
+    document.querySelectorAll('.radio-item').forEach(el => el.classList.remove('selected'));
+    localStorage.removeItem('dbt_discovery_draft');
+    updateProgress();
+    showToast('Form cleared');
+  }
+
+  // ---- Toast ----
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ---- Init ----
+  loadDraft();
+  updateHistoryBadge();
+  // Hide setup card once Formspree is configured
+  if (FORMSPREE_ID !== 'YOUR_FORM_ID') {
+    const el = document.getElementById('formspreeSetup');
+    if (el) el.style.display = 'none';
+  }
+</script>
+</body>
+</html>
